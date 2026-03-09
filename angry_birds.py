@@ -635,26 +635,26 @@ def make_level(space, num):
     else:
         birds=[BlackBird, YellowBird, Bird, BlueBird, BlackBird, YellowBird, Bird]
         # Left tower
-        box(520,   0, 18, 180, "stone")
-        box(590,   0, 18, 180, "stone")
-        box(520, 180, 88,  18, "stone")
-        box(520,  90, 88,  18, "wood")
-        pig(564, 198); pig(564, 108)
+        box(440,   0, 18, 180, "stone")
+        box(510,   0, 18, 180, "stone")
+        box(440, 180, 88,  18, "stone")
+        box(440,  90, 88,  18, "wood")
+        pig(484, 198); pig(484, 108)
         # Centre tower
+        box(580,   0, 18, 260, "stone")
         box(660,   0, 18, 260, "stone")
-        box(740,   0, 18, 260, "stone")
-        box(660, 260, 98,  18, "stone")
-        box(660, 130, 98,  18, "stone")
-        box(660,  60, 98,  18, "wood")
-        pig(709, 278); pig(709, 148); pig(709, 78)
+        box(580, 260, 98,  18, "stone")
+        box(580, 130, 98,  18, "stone")
+        box(580,  60, 98,  18, "wood")
+        pig(629, 278); pig(629, 148); pig(629, 78)
         # Right tower
-        box(810,   0, 18, 180, "stone")
-        box(880,   0, 18, 180, "stone")
-        box(810, 180, 88,  18, "stone")
-        box(810,  90, 88,  18, "wood")
-        pig(854, 198); pig(854, 108)
+        box(730,   0, 18, 180, "stone")
+        box(800,   0, 18, 180, "stone")
+        box(730, 180, 88,  18, "stone")
+        box(730,  90, 88,  18, "wood")
+        pig(774, 198); pig(774, 108)
         # Ground pigs
-        pig(630, 0); pig(790, 0)
+        pig(550, 0); pig(710, 0)
 
     return [b(space,(SLING_X,SLING_REST_Y)) for b in birds], pigs, blocks
 
@@ -773,7 +773,7 @@ class Game:
                 if ev.type==pygame.MOUSEBUTTONUP and ev.button==1 and self.dragging:
                     self.dragging=False
                     dpx,dpy=self.drag_pos
-                    vx=(SLING_X-dpx)*14; vy=(SLING_FORK_Y-dpy)*14
+                    vx=(SLING_X-dpx)*11; vy=(SLING_FORK_Y-dpy)*11
                     self.sling_bird.launch(vx,vy)
                     self.active_birds.append(self.sling_bird)
                     self.sling_bird=None
@@ -997,13 +997,17 @@ class Game:
         calculate the predicted path, drawing fading white circles along it.
         """
         dpx,dpy=self.drag_pos
-        vx=(SLING_X-dpx)*14; vy=(SLING_FORK_Y-dpy)*14
-        for i in range(1,44):
-            t=i*0.06
+        vx=(SLING_X-dpx)*11; vy=(SLING_FORK_Y-dpy)*11
+        step=0.018
+        for i in range(1,200):
+            t=i*step
             nx=dpx+vx*t; ny=dpy+vy*t+0.5*GRAVITY*t*t
+            if ny > GROUND_Y: break
             sp=(int(nx),int(ny))
-            if 0<=sp[0]<=W and 0<=sp[1]<=H:
-                r=max(2,5-i//9); a=max(40,210-i*5)
+            if 0<=sp[0]<=W:
+                frac=i/200
+                r=max(2,5-int(frac*4))
+                a=max(30,220-int(frac*180))
                 s=pygame.Surface((r*2,r*2),pygame.SRCALPHA)
                 pygame.draw.circle(s,(255,255,255,a),(r,r),r)
                 self.screen.blit(s,(sp[0]-r,sp[1]-r))
@@ -1122,19 +1126,5 @@ class Game:
             self.clock.tick(FPS)
 
 
-import asyncio
-
-async def main():
-    """
-    Async entry point required by pygbag to run the game in the browser.
-    Replaces the standard synchronous game loop with an async version that
-    yields control back to the browser each frame via asyncio.sleep(0).
-    """
-    game = Game()
-    while True:
-        game.handle_events()
-        game.update()
-        game.draw()
-        await asyncio.sleep(0)
-
-asyncio.run(main())
+if __name__=="__main__":
+    Game().run()
